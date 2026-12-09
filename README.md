@@ -108,6 +108,11 @@ $ cordova plugin add https://github.com/ohh2ahh/AppAvailability.git --save
 
 :exclamation: The code changed in version 0.3.0 and supports now success and error callbacks! But you can still use the old approach, which is [described below](https://github.com/ohh2ahh/AppAvailability#old-approach-appavailability--030).
 
+The error callback receives an error message:
+
+* `"app_not_available"` if the app isn't installed, or if you haven't declared its URL scheme (iOS) or package name (Android) as described above.
+* A message starting with `empty or invalid urlScheme` if you pass an empty URL scheme or package name.
+
 ### iOS
 
 ```javascript
@@ -155,8 +160,8 @@ appAvailability.check(
     function() {  // Success callback
         console.log(scheme + ' is available :)');
     },
-    function() {  // Error callback
-        console.log(scheme + ' is not available :(');
+    function(error) {  // Error callback
+        console.log(scheme + ' is not available :( ' + error);
     }
 );
 ```

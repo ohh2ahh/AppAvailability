@@ -11,6 +11,10 @@ import android.content.pm.PackageInfo;
 import android.os.Build;
 
 public class AppAvailability extends CordovaPlugin {
+    // Passed to the error callback when the package isn't installed (or isn't
+    // visible to the app). Same value as on iOS.
+    private static final String ERROR_APP_NOT_AVAILABLE = "app_not_available";
+
     @Override
     public boolean execute(String action, JSONArray args, CallbackContext callbackContext) throws JSONException {
         if(action.equals("checkAvailability")) {
@@ -53,11 +57,11 @@ public class AppAvailability extends CordovaPlugin {
                 callbackContext.success(this.convertPackageInfoToJson(info));
             } 
             catch(JSONException e) {
-                callbackContext.error("");    
+                callbackContext.error(e.getMessage());
             }
         }
         else {
-            callbackContext.error("");
+            callbackContext.error(ERROR_APP_NOT_AVAILABLE);
         }
     }
 
