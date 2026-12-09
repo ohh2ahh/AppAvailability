@@ -6,9 +6,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
+import android.os.Build;
 
 public class AppAvailability extends CordovaPlugin {
     @Override
@@ -23,15 +23,25 @@ public class AppAvailability extends CordovaPlugin {
     
     // Thanks to http://floresosvaldo.com/android-cordova-plugin-checking-if-an-app-exists
     public PackageInfo getAppPackageInfo(String uri) {
-        Context ctx = this.cordova.getActivity().getApplicationContext();
-        final PackageManager pm = ctx.getPackageManager();
+        final PackageManager pm = this.cordova.getActivity().getApplicationContext().getPackageManager();
 
+        // Only versionName and packageName are read, so no extra flags are needed.
         try {
-            return pm.getPackageInfo(uri, PackageManager.GET_ACTIVITIES);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                return pm.getPackageInfo(uri, PackageManager.PackageInfoFlags.of(0));
+            }
+            return getPackageInfoLegacy(pm, uri);
         }
         catch(PackageManager.NameNotFoundException e) {
             return null;
         }
+    }
+
+    // getPackageInfo(String, int) is deprecated since API 33 but is the only
+    // option on older devices.
+    @SuppressWarnings("deprecation")
+    private static PackageInfo getPackageInfoLegacy(PackageManager pm, String uri) throws PackageManager.NameNotFoundException {
+        return pm.getPackageInfo(uri, 0);
     }
     
     private void checkAvailability(String uri, CallbackContext callbackContext) {

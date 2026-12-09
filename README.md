@@ -2,12 +2,11 @@
 
 [![GitHub version](https://badge.fury.io/gh/ohh2ahh%2FAppAvailability.svg)](https://badge.fury.io/gh/ohh2ahh%2FAppAvailability) [![npm version](https://badge.fury.io/js/cordova-plugin-appavailability.svg)](https://badge.fury.io/js/cordova-plugin-appavailability)
 
-A Plugin for Apache Cordova and Adobe PhoneGap by [ohh2ahh](http://ohh2ahh.com).
+A Plugin for Apache Cordova by [ohh2ahh](http://ohh2ahh.com).
 
 1. [Description](https://github.com/ohh2ahh/AppAvailability#1-description)
 2. [Installation](https://github.com/ohh2ahh/AppAvailability#2-installation)
 	2. [Automatically (Command-line Interface)](https://github.com/ohh2ahh/AppAvailability#automatically-command-line-interface)
-	2. [PhoneGap Build](https://github.com/ohh2ahh/AppAvailability#phonegap-build)
 3. [Usage](https://github.com/ohh2ahh/AppAvailability#3-usage)
 	3. [iOS](https://github.com/ohh2ahh/AppAvailability#ios)
 	3. [Android](https://github.com/ohh2ahh/AppAvailability#android)
@@ -16,19 +15,33 @@ A Plugin for Apache Cordova and Adobe PhoneGap by [ohh2ahh](http://ohh2ahh.com).
 4. [Some URI Schemes / Package Names](https://github.com/ohh2ahh/AppAvailability#4-some-uri-schemes--package-names)
 5. [License](https://github.com/ohh2ahh/AppAvailability#5-license)
 
-## Important: iOS 9 and iOS 10 URL Scheme Whitelist
-Apple changed the `canOpenURL` method on iOS 9. Apps which are checking for URL Schemes have to declare these Schemes as it is submitted to Apple. The article [Quick Take on iOS 9 URL Scheme Changes](http://awkwardhare.com/post/121196006730/quick-take-on-ios-9-url-scheme-changes) expains the changes in detail.
+## Important: iOS URL Scheme Allowlist
+Since iOS 9, apps must declare every URL scheme they check in the `LSApplicationQueriesSchemes` key of their `Info.plist`. For undeclared schemes `appAvailability.check` calls the error callback, even when the app is installed.
 
-### Add URL Schemes to the Whitelist
-Simply open your app's .plist (usually `platforms/ios/<appname>/<appname>-Info.plist)` with an editor and add the following code with your needed Schemes.
+How many entries iOS reads depends on the SDK your app is built with:
+
+* iOS 15 SDK or later: only the first 50 entries.
+* iOS 27 SDK (Xcode 27) or later: only the first **25** entries. iOS ignores every entry after that, so put the schemes you check at the top of the list.
+
+Apple deprecated `canOpenURL`, which this plugin uses on iOS, in iOS 27. It still works, but Apple offers no replacement for checking whether an app is installed without opening it.
+
+### Declare the URL Schemes You Want to Check
+Add the schemes from your app's `config.xml`, so they aren't lost when the iOS platform is recreated:
 
 ```xml
-<key>LSApplicationQueriesSchemes</key>
-<array>
-    <string>twitter</string>
-    <string>whatsapp</string>
-</array>
+<widget ...>
+    <platform name="ios">
+        <config-file target="*-Info.plist" parent="LSApplicationQueriesSchemes">
+            <array>
+                <string>twitter</string>
+                <string>whatsapp</string>
+            </array>
+        </config-file>
+    </platform>
+</widget>
 ```
+
+Run `cordova prepare ios` afterwards. See [`canOpenURL(_:)`](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl(_:)) for details.
 
 ## Important: Android 11+ Package Visibility
 Since Android 11 (API level 30), apps can't see most other installed apps by default. If your app targets API level 30 or higher, `appAvailability.check` calls the error callback for every package you haven't declared, even when that app is installed.
@@ -56,8 +69,8 @@ The `xmlns:android` attribute on `<widget>` is required for the `android:name` a
 This plugin allows you to check if an app is installed on the user's device.
 It requires an URI Scheme (e.g. twitter://) on iOS or a Package Name (e.g com.twitter.android) on Android.
 
-* Ready for the Command-line Interface of Cordova / PhoneGap 3.0 and later
-* Works with PhoneGap Build
+* Ready for the Command-line Interface of Cordova
+* Android requires cordova-android 12.0.0 or later
 
 ### Supported Platforms
 
@@ -70,7 +83,6 @@ The Cordova CLI is the recommended way to install AppAvailability, see [The Comm
 * [GitHub](https://github.com/ohh2ahh/AppAvailability)
 * [npm](https://www.npmjs.com/package/cordova-plugin-appavailability)
 * ~~[Cordova Plugin Registry](http://plugins.cordova.io/#/package/com.ohh2ahh.plugins.appavailability)~~ (deprecated [in favor of npm](http://cordova.apache.org/announcements/2015/04/21/plugins-release-and-move-to-npm.html))
-* ~~[PhoneGap Plugin Registry](https://build.phonegap.com/plugins/1054)~~ (deprecated)
 
 ### Automatically (Command-line Interface)
 
@@ -91,18 +103,6 @@ Alternatively you can install AppAvailability from [GitHub](https://github.com/o
 ```
 $ cordova plugin add https://github.com/ohh2ahh/AppAvailability.git --save
 ```
-
-### PhoneGap Build
-
-AppAvailability works with PhoneGap build too. You can include this plugin from either npm or directly from this repository:
-```xml
-<plugin name="cordova-plugin-appavailability" source="npm" />
-```
-```xml
-<plugin spec="https://github.com/ohh2ahh/AppAvailability.git" source="git" />
-```
-
-There is no need to reference the JavaScript in your `index.html`.
 
 ## 3. Usage
 

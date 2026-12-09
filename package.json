@@ -1,7 +1,7 @@
 {
   "name": "cordova-plugin-appavailability",
-  "version": "0.4.2",
-  "description": "This plugin for Cordova and PhoneGap allows you to check if an app is installed. It requires an URI Scheme (iOS) or a Package Name (Android).",
+  "version": "0.5.0",
+  "description": "This plugin for Cordova allows you to check if an app is installed. It requires an URI Scheme (iOS) or a Package Name (Android).",
   "cordova": {
     "id": "cordova-plugin-appavailability",
     "platforms": [
@@ -15,7 +15,6 @@
   },
   "keywords": [
     "Cordova",
-    "PhoneGap",
     "plugin",
     "app",
     "availability",
