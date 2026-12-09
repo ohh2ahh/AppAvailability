@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Node / npm
+node_modules/
+npm-debug.log*
+*.tgz
+
+# Editors
+.idea/
+.vscode/
+*.swp
