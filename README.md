@@ -30,6 +30,27 @@ Simply open your app's .plist (usually `platforms/ios/<appname>/<appname>-Info.p
 </array>
 ```
 
+## Important: Android 11+ Package Visibility
+Since Android 11 (API level 30), apps can't see most other installed apps by default. If your app targets API level 30 or higher, `appAvailability.check` calls the error callback for every package you haven't declared, even when that app is installed.
+
+### Declare the Packages You Want to Check
+Add a `<queries>` element with your package names to the `AndroidManifest.xml`. In a Cordova project you can do this from your app's `config.xml`:
+
+```xml
+<widget ... xmlns:android="http://schemas.android.com/apk/res/android">
+    <platform name="android">
+        <config-file target="AndroidManifest.xml" parent="/manifest">
+            <queries>
+                <package android:name="com.twitter.android" />
+                <package android:name="com.whatsapp" />
+            </queries>
+        </config-file>
+    </platform>
+</widget>
+```
+
+The `xmlns:android` attribute on `<widget>` is required for the `android:name` attributes. See [Package visibility filtering on Android](https://developer.android.com/training/package-visibility) for details.
+
 ## 1. Description
 
 This plugin allows you to check if an app is installed on the user's device.
